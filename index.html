@@ -913,8 +913,9 @@ function renderStreak(){
   else if(best>n)t='Серия '+dn(n)+'. Още '+dn(best-n+1)+' до нов рекорд.';
   else t='Серия '+dn(n)+'. Утре я продължаваш.';
   ln.textContent=t;ln.className='sline '+cls;}
+let histAll=false;
 function renderHist(){
-  const log=load('wt_log',[]).slice(0,8);
+  const all8=load('wt_log',[]).slice(0,8),log=histAll?all8:all8.slice(0,3);
   const el=document.getElementById('s-hist');
   renderProgress();
   if(!log.length){el.innerHTML='<div class="sub">Още няма записани сесии.</div>';}
@@ -930,6 +931,8 @@ function renderHist(){
     const r=document.createElement('div');r.className='hist';
     r.innerHTML='<div class="hw"><b>'+(s.type==='other'&&x.name?x.name:planNames[s.type]||'Разтягане')+'</b>'+(det?'<small>'+det+'</small>':'')+'</div><span class="hd">'+['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</span>';
     el.appendChild(r);});}
+  if(all8.length>3){const t=document.createElement('button');t.className='lnk';t.style.cssText='display:block;margin:10px auto 0';
+    t.textContent=histAll?'Скрий':'Покажи още '+(all8.length-3);t.addEventListener('click',()=>{histAll=!histAll;renderHist();});el.appendChild(t);}
   const cs=document.createElement('div');cs.className='cloud';cs.id='cloud-status';el.appendChild(cs);setCloud(cloudState);
 }
 // progression: two full sessions in a row on an exercise = its rep target goes up by 1 (both ends of the range)
@@ -2521,7 +2524,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261204180346';
+const BUILD='20261204180717';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

@@ -210,6 +210,11 @@
   .wr:last-child{border-bottom:none}.wr:active{transform:none;opacity:.6}
   .wi{flex:none;width:84px;background:var(--card-2);border-radius:11px;padding:3px 4px 0}
   .wt{flex:1;min-width:0}.wt b{display:block;font-size:16px;font-weight:700}.wt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.35}
+  .ochips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
+  .ochip{font:600 14px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:20px;padding:8px 14px}
+  .oown{display:flex;gap:8px;width:100%;margin-top:4px}.oown input{flex:1;min-width:0;font:500 15px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .odone{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-weight:600;border-bottom:1px solid var(--line-2)}
+  .odone button{width:auto;flex:none;background:none;border:none;color:var(--muted);font-size:13px;padding:4px 0}
   .tag{flex:none;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:2px 8px}
   .wr .go{flex:none;font-size:22px;color:var(--muted);line-height:1}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
@@ -455,7 +460,7 @@
         </div>
       </div>
       <div class="now-name" id="f-name">Функционална</div>
-      <div class="cue" id="f-cue">Загрявка, после 12 различни упражнения: 40 сек работа, 20 сек почивка.</div>
+      <div class="cue" id="f-cue">Загрявка, после 10 различни упражнения: 40 сек работа, 20 сек почивка.</div>
       <div class="progress-dots" id="f-dots"></div>
       <div class="ctrl">
         <button class="b-main" id="f-start">Старт</button>
@@ -825,7 +830,7 @@ const WORK_S=WINTER?40:30;
 function coreMin(n){return Math.round((n*WORK_S+(n-1)*15)/60);}
 const dayMap={0:'rest',1:'func',2:'strength',3:'mob',4:'strength',5:'func',6:'run'}; // Wednesday: mobility (test + exercises); Sunday: whatever the week still owes, else stretching ('rest')
 const dayNames=['неделя','понеделник','вторник','сряда','четвъртък','петък','събота'];
-const planNames={core:'Ядро',strength:'Сила',run:'Тичане',func:'Функционална',mob:'Подвижност',rest:'Разтягане',challenge:'Предизвикателство'};
+const planNames={core:'Ядро',strength:'Сила',run:'Тичане',func:'Функционална',mob:'Подвижност',rest:'Разтягане',challenge:'Предизвикателство',other:'Друг спорт'};
 // one rest day a week (Mon–Sun), on whichever day: the first day without training doesn't break the streak, a second one does
 const WEEK=[1,2,3,4,5,6].map(i=>dayMap[i]);
 const monOf=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return localISO(x);};
@@ -852,7 +857,7 @@ function withIds(list){return list.filter(x=>x&&typeof x==='object').map((x,i)=>
   try{l=JSON.parse(raw);}catch(e){}
   if(!Array.isArray(l)){try{if(!localStorage.getItem('wt_log_broken'))localStorage.setItem('wt_log_broken',raw);}catch(e){}return;}
   if(l.some(x=>!x||!x.id))store('wt_log',withIds(l));})();
-function mergeLogs(a,b){const m=new Map();[...a,...b].forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x);});
+function mergeLogs(a,b){const m=new Map(),gone=new Set(load('wt_log_del',[]));[...a,...b].forEach(x=>{if(x&&x.id&&!gone.has(x.id)&&!m.has(x.id))m.set(x.id,x);});
   return [...m.values()].sort((x,y)=>(y.ts||0)-(x.ts||0)||(y.date>x.date?1:y.date<x.date?-1:0)).slice(0,LOG_MAX);}
 let dbDoc=null,cloudQ=Promise.resolve(),cloudState='local';
 function setCloud(st){cloudState=st;const el=document.getElementById('cloud-status');
@@ -920,9 +925,10 @@ function renderHist(){
     else if(s.type==='run')det=x.km?String(x.km).replace('.',',')+' км · '+fmtPace(x.pace)+' /км':(x.min||0)+' мин';
     else if(s.type==='stretch')det=(x.min||0)+' мин';
     else if(s.type==='mob')det=x.line||'';
+    else if(s.type==='other')det='';
     else if(s.type==='challenge')det=window.__chal?window.__chal.line(x):'';
     const r=document.createElement('div');r.className='hist';
-    r.innerHTML='<div class="hw"><b>'+(planNames[s.type]||'Разтягане')+'</b>'+(det?'<small>'+det+'</small>':'')+'</div><span class="hd">'+['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</span>';
+    r.innerHTML='<div class="hw"><b>'+(s.type==='other'&&x.name?x.name:planNames[s.type]||'Разтягане')+'</b>'+(det?'<small>'+det+'</small>':'')+'</div><span class="hd">'+['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</span>';
     el.appendChild(r);});}
   const cs=document.createElement('div');cs.className='cloud';cs.id='cloud-status';el.appendChild(cs);setCloud(cloudState);
 }
@@ -1814,11 +1820,10 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
     // warm-up rotates too: one light cardio move + one mobility move
     const warm=[P([n=>['Скачащи джакове','Скачане на въже (имитация)','Бързо ходене на място с високи ръце','Високи колене'].includes(n)]),
       P([n=>['Спайдърмен напад с ротация','Краб с достигане'].includes(n)])];
-    // one circuit, 12 different exercises: the six patterns twice, so muscles alternate and nothing repeats
-    // 8 movement-pattern exercises with 4 Da Rulk (Raw Functional Training) moves spread through — 12 different, nothing repeats;
+    // one circuit, 10 different exercises: the six patterns once + 4 Da Rulk (Raw Functional Training) moves spread through — nothing repeats;
     // 4 of his 9 moves per session so consecutive sessions don't feel the same
     const RFT=['Пълзене напред-назад','Мечешко пълзене настрани','Горила настрани','Хопскоч','Заложник','5 скока + заложник','Сит-тру','Суичове','Звяр с изритване'];
-    const ORD=['клек','RFT','бутане','един крак','RFT','корем','клек','RFT','ротация','бутане','RFT','мощност'];
+    const ORD=['клек','RFT','бутане','един крак','RFT','корем','RFT','ротация','RFT','мощност'];
     const main=ORD.map(k=>k==='RFT'?P([n=>RFT.includes(n),pat('ротация'),pat('корем')]):P([pat(k)]));
     blocks=[{k:'Загрявка',w:warm,rounds:1},{k:'Кръг',w:main,rounds:1}];
     ex=taken.slice();ph=[{t:'rest',l:'Подготви се',d:10,b:'prep',bi:-1}];
@@ -2348,7 +2353,7 @@ function showDone(type,info){
   for(let i=0;i<=mo;i++){const d=new Date(now);d.setDate(now.getDate()-i);if(days.has(localISO(d)))wk++;}
   const {n:st,best}=streakInfo(),total=tr.length,$=id=>document.getElementById(id),h=now.getHours();
   const sum={core:'Ядро · '+info.n+' упражнения · '+info.min+' мин',func:'Функционална · '+info.n+' упражнения · '+info.min+' мин',
-    strength:'Сила · '+info.hits+' от '+info.total+' серии на целта',stretch:'Разтягане · '+info.min+' мин',mob:'Подвижност · '+info.line,challenge:info.title+' · '+info.res,
+    strength:'Сила · '+info.hits+' от '+info.total+' серии на целта',stretch:'Разтягане · '+info.min+' мин',mob:'Подвижност · '+info.line,challenge:info.title+' · '+info.res,other:(info.name||'Друг спорт'),
     run:'Тичане · '+(info.km?String(info.km).replace('.',',')+' км · '+fmtPace(info.pace)+' /км':info.min+' мин')}[type];
   // the one thing worth celebrating today
   const prev=log.slice(1).find(x=>x.type===type&&x.detail);let hi='',party=false;
@@ -2394,8 +2399,8 @@ function renderHome(){
   const TF={func:'Звяр с изритване',core:'Планк с докосване на рамо',strength:'Набирания на лоста',run:'Тичане',rest:'Колене към гърдите',stretch:'Колене към гърдите',mob:'Казашки клек'};
   const fm=window.__funcInfo?window.__funcInfo().min:13;
   const mi=window.__mobInfo?window.__mobInfo():{sub:'16 зони · тест и упражнения',min:12};
-  const meta={func:'12 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'3–4 км · на светло',mob:mi.sub};
-  const sub={func:'12 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
+  const meta={func:'10 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'3–4 км · на светло',mob:mi.sub};
+  const sub={func:'10 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
     mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'3–4 км · GPS мери темпото'}[type];
   const ICON=92; // same scale for every small figure on this screen (the pull-up with its bar is the tallest)
   let h='<div class="hrow"><div class="htx"><div class="k">По план</div><div class="t">'+planNames[type]+'</div><div class="m">'+sub+'</div></div><span class="hfig">'+FIGX.svg(TF[type])+'</span></div>';
@@ -2422,8 +2427,25 @@ function renderHome(){
   const next=[1,2,3,4,5,6].map(k=>{const d=new Date(now);d.setDate(now.getDate()+k);return planFor(d);});
   const nx=t=>{const i=next.indexOf(t);return i<0?99:i;};
   $('h-other').innerHTML=['core','func','strength','run','mob'].filter(t=>t!==type).sort((a,b)=>nx(a)-nx(b)).map(t=>
-    '<button class="wr" data-go="'+t+'"><span class="wi">'+FIGX.svg(TF[t],null,ICON)+'</span><span class="wt"><b>'+planNames[t]+'</b><small>'+meta[t]+'</small></span>'+(next[0]===t?'<span class="tag">утре</span>':'')+'<span class="go">›</span></button>').join('');
+    '<button class="wr" data-go="'+t+'"><span class="wi">'+FIGX.svg(TF[t],null,ICON)+'</span><span class="wt"><b>'+planNames[t]+'</b><small>'+meta[t]+'</small></span>'+(next[0]===t?'<span class="tag">утре</span>':'')+'<span class="go">›</span></button>').join('')+otherHTML(log,now);
 }
+// any other sport (padel, football, cycling…): marks the day as a training day, separate from the plan
+let otherOpen=false;
+const OTHERS=['Падел','Футбол','Тенис','Колело','Плуване','Ски','Планина','Фитнес'];
+function otherHTML(log,now){const k=localISO(now),td=log.filter(x=>x.type==='other'&&x.date===k);
+  return '<div id="o-box"><button class="wr" id="o-row"><span class="wi" style="display:flex;align-items:center;justify-content:center;font-size:34px;height:64px">🎾</span><span class="wt"><b>Друг спорт</b><small>'+(td.length?'Днес е отбелязан ✓':'Падел, футбол… — отбележи деня')+'</small></span><span class="go">'+(otherOpen?'˅':'+')+'</span></button>'+
+    td.map(x=>'<div class="odone"><span>'+((x.detail&&x.detail.name)||'Друг спорт')+' ✓</span><button data-odel="'+x.id+'">махни</button></div>').join('')+
+    (otherOpen?'<div class="ochips">'+OTHERS.map(n=>'<button class="ochip" data-oname="'+n+'">'+n+'</button>').join('')+
+      '<div class="oown"><input id="o-name" maxlength="30" placeholder="Друго — напиши какво"><button class="ochip" id="o-add">Добави</button></div></div>':'')+'</div>';}
+function markOther(name){name=(name||'').trim().slice(0,30)||'Друг спорт';otherOpen=false;
+  logSession('other',{name});showDone('other',{name});}
+function unmarkOther(id){const l=load('wt_log',[]),gone=load('wt_log_del',[]);gone.push(id);store('wt_log_del',gone.slice(-200));
+  const nl=l.filter(x=>x.id!==id);store('wt_log',nl);renderHist();renderStreak();renderHome();pushCloud(nl);bkState();}
+document.getElementById('h-other').addEventListener('click',e=>{
+  if(e.target.closest('#o-row')){otherOpen=!otherOpen;renderHome();return;}
+  const n=e.target.closest('[data-oname]');if(n){markOther(n.dataset.oname);return;}
+  if(e.target.closest('#o-add')){markOther(document.getElementById('o-name').value);return;}
+  const d=e.target.closest('[data-odel]');if(d&&confirm('Махни тази отметка?'))unmarkOther(d.dataset.odel);});
 document.getElementById('home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
   if(b.dataset.go==='func'&&window.__funcRefresh)window.__funcRefresh();
   if(b.dataset.go==='mob'&&window.__mobOpen)window.__mobOpen();
@@ -2498,7 +2520,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261118075416';
+const BUILD='20261204175833';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

@@ -1593,10 +1593,11 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   const doneThisMonth=c=>{const mon=localISO().slice(0,7);return entries(c).find(x=>x.date.slice(0,7)===mon);};
   window.__chal={
     line(x){const c=CH.find(k=>k.id===x.id);return c&&typeof x.v==='number'?c.n+' · '+res(c,x.v):'';},
-    card(){const c=cur(),dn=doneThisMonth(c);
+    card(){const c=cur(),dn=doneThisMonth(c),nw=new Date(),dl=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-nw.getDate(),
+        left=dl===0?'последен ден':'остават '+dl+(dl===1?' ден':' дни');
       const mon=new Date().toLocaleDateString('bg-BG',{month:'long'});
       return '<div class="hlbl"><span class="l">Предизвикателство · '+mon+'</span></div><div class="card wl chal-card"><button class="wr" '+(dn?'':'data-chal="1" ')+'style="'+(dn?'cursor:default':'')+'">'+
-        '<span class="wi">'+FIGX.svg(c.fig,null,92)+'</span><span class="wt"><b>'+c.n+'</b><small>'+(dn?'✓ '+res(c,dn.detail.v)+' · следващото през месеца':'веднъж този месец')+'</small></span>'+(dn?'':'<span class="go">›</span>')+'</button></div>';}
+        '<span class="wi">'+FIGX.svg(c.fig,null,92)+'</span><span class="wt"><b>'+c.n+'</b><small>'+(dn?'✓ '+res(c,dn.detail.v)+' · следващото през месеца':'още не е правено'+(dl<=7?'':' · '+left))+'</small></span>'+(dn?'':(dl<=7?'<span class="tag">'+(dl===0?'днес':dl+(dl===1?' ден':' дни'))+'</span>':'')+'<span class="go">›</span>')+'</button></div>';}
   };
   let c=null,t0=0,h=null,stage='',val=0;
   const ov=$('chal-ov'),go=$('chal-go'),alt=$('chal-alt'),tEl=$('chal-t'),st=$('chal-st'),vEl=$('chal-v'),rec=$('chal-rec'),no=$('chal-no');
@@ -2433,7 +2434,7 @@ function renderHome(){
 let otherOpen=false;
 const OTHERS=['Падел','Футбол','Тенис','Колело','Плуване','Ски','Планина','Фитнес'];
 function otherHTML(log,now){const k=localISO(now),td=log.filter(x=>x.type==='other'&&x.date===k);
-  return '<div id="o-box"><button class="wr" id="o-row"><span class="wi" style="display:flex;align-items:center;justify-content:center;font-size:26px;height:41px;padding:0">🎾</span><span class="wt"><b>Друг спорт</b><small>'+(td.length?'Днес: '+td.map(x=>(x.detail&&x.detail.name)||'Друг спорт').join(', ')+' ✓':'падел, футбол… — отбележи деня')+'</small></span><span class="go">'+(otherOpen?'˅':'+')+'</span></button>'+
+  return '<div id="o-box"><button class="wr" id="o-row"><span class="wi" style="display:flex;align-items:center;justify-content:center;font-size:26px;height:41px;padding:0">🎾</span><span class="wt"><b>Друг спорт</b><small>'+(td.length?'Днес: '+td.map(x=>(x.detail&&x.detail.name)||'Друг спорт').join(', ')+' ✓':'падел, футбол… — отбележи')+'</small></span><span class="go">'+(otherOpen?'˅':'+')+'</span></button>'+
     (otherOpen?td:[]).map(x=>'<div class="odone"><span>'+((x.detail&&x.detail.name)||'Друг спорт')+' ✓</span><button data-odel="'+x.id+'">махни</button></div>').join('')+
     (otherOpen?'<div class="ochips">'+OTHERS.map(n=>'<button class="ochip" data-oname="'+n+'">'+n+'</button>').join('')+
       '<div class="oown"><input id="o-name" maxlength="30" placeholder="Друго — напиши какво"><button class="ochip" id="o-add">Добави</button></div></div>':'')+'</div>';}
@@ -2520,7 +2521,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261204180305';
+const BUILD='20261204180346';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

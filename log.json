@@ -1,6 +1,30 @@
 {
  "sessions": [
   {
+   "id": "mxbvtqc89ldg",
+   "ts": 1796564010392,
+   "date": "2026-12-06",
+   "type": "mob",
+   "detail": {
+    "routine": 1,
+    "ids": [
+     "ank-soleus",
+     "ft-toe",
+     "bl-reach",
+     "sq-goblet",
+     "hf-couch",
+     "add-butter",
+     "add-rock",
+     "ham-door",
+     "ham-slr",
+     "k-book"
+    ],
+    "n": 10,
+    "min": 12,
+    "line": "рутина · 10 упражнения · 12 мин"
+   }
+  },
+  {
    "id": "mxaisx9z3a45",
    "ts": 1796481671543,
    "date": "2026-12-05",
@@ -731,5 +755,5 @@
    "type": "core"
   }
  ],
- "updated": "2026-12-06T13:32:44.451Z"
+ "updated": "2026-12-06T13:33:32.557Z"
 }

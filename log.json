@@ -1,6 +1,17 @@
 {
  "sessions": [
   {
+   "id": "mxbvw9hz16pn",
+   "ts": 1796564128535,
+   "date": "2026-12-06",
+   "type": "challenge",
+   "detail": {
+    "id": "climb2",
+    "kind": "amrap",
+    "v": 9
+   }
+  },
+  {
    "id": "mxbvtqc89ldg",
    "ts": 1796564010392,
    "date": "2026-12-06",
@@ -755,5 +766,5 @@
    "type": "core"
   }
  ],
- "updated": "2026-12-06T13:33:32.557Z"
+ "updated": "2026-12-06T13:35:30.517Z"
 }

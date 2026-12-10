@@ -1,6 +1,30 @@
 {
  "sessions": [
   {
+   "id": "mxh4jas11gni",
+   "ts": 1796880971089,
+   "date": "2026-12-10",
+   "type": "mob",
+   "detail": {
+    "routine": 1,
+    "ids": [
+     "ank-gastro",
+     "ft-walk",
+     "bl-tandem",
+     "sq-book",
+     "hf-bed",
+     "add-strad",
+     "add-wall",
+     "ham-chair",
+     "ham-rdl1",
+     "k-pigeon"
+    ],
+    "n": 10,
+    "min": 12,
+    "line": "рутина · 10 упражнения · 12 мин"
+   }
+  },
+  {
    "id": "mxbvw9hz16pn",
    "ts": 1796564128535,
    "date": "2026-12-06",
@@ -766,5 +790,5 @@
    "type": "core"
   }
  ],
- "updated": "2026-12-10T05:25:11.772Z"
+ "updated": "2026-12-10T05:36:13.518Z"
 }

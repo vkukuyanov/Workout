@@ -365,7 +365,7 @@
     <div class="card" id="set-card" style="padding:4px 18px">
       <div class="set-row"><div><div class="n">Глас</div><div class="s">Казва упражненията на глас</div></div><button class="lnk" id="voice-btn">Глас</button></div>
       <div class="set-row"><div><div class="n">Звук</div><div class="s" id="snd-state">Провери дали се чува</div></div><button class="lnk" id="test-snd">Тест</button></div>
-      <div class="set-row"><div><div class="n">Тих режим</div><div class="s">Без скачане в Ядро и Функционална</div></div><div class="sw" id="c-quiet"></div></div>
+      <div class="set-row"><div><div class="n">Тих режим</div><div class="s">Без скачане в Ядро</div></div><div class="sw" id="c-quiet"></div></div>
       <div class="set-row"><div><div class="n">С кривия лост</div><div class="s">Упражнения с 6 кг в Ядро и Функционална</div></div><div class="sw" id="c-bar"></div></div>
       <div class="set-row"><div><div class="n">Махнати упражнения</div><div class="s" id="ban-state">Няма махнати</div></div><button class="lnk" id="ban-reset" style="display:none">Върни ги</button></div>
       <div class="set-row"><div><div class="n">Копие на тренировките</div><div class="s" id="bk-state">Записани на телефона</div></div>
@@ -460,7 +460,7 @@
         </div>
       </div>
       <div class="now-name" id="f-name">Функционална</div>
-      <div class="cue" id="f-cue">Загрявка, после 10 различни упражнения: 40 сек работа, 20 сек почивка.</div>
+      <div class="cue" id="f-cue">Загрявка, после 8 различни упражнения: 40 сек работа, 30 сек почивка. Без скачане.</div>
       <div class="progress-dots" id="f-dots"></div>
       <div class="ctrl">
         <button class="b-main" id="f-start">Старт</button>
@@ -1776,7 +1776,7 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   const $=id=>document.getElementById(id);
   const ring=$('f-ring'),num=$('f-num'),nm=$('f-name'),phs=$('f-phase'),nxt=$('f-next'),cue=$('f-cue'),
     dots=$('f-dots'),start=$('f-start'),shuf=$('f-shuffle'),reset=$('f-reset'),list=$('f-list');
-  const W=40,R=20,BR=30,WU=30;
+  const W=40,R=30,BR=30,WU=30;
   let QUIET_ONLY=[],FAM=[],famOf=()=>-1;
   let blocks=[],ph=[],ex=[],idx=-1,end=0,paused=0,run=false,h=null,lastSec=99,swDone=false,liveT=0;
   const LIVE='wt_live_func';
@@ -1800,7 +1800,7 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   // movement patterns: every session covers all six, so quality never depends on luck
   const PAT={
     'клек':['Тръстър с лоста','Български сплит клек','Преден клек с лоста','Клек с пауза','Клек на един крак до стол','Напади с лоста','Клек с лоста над главата','Обратен напад с лоста над главата','Качване на стол','Ходещи напади','Клек „1 и половина“'],
-    'бутане':['Лицева с T-ротация','Архер лицеви','Лицеви с крака на стол','Диамантени лицеви','Лицеви с бавно спускане','Щука с крака на стол','Дипове на стол','Раменна преса с лоста','Тласък с лоста','Хинду лицева','Лицева с пляскане'],
+    'бутане':['Лицева с T-ротация','Архер лицеви','Лицеви с крака на стол','Диамантени лицеви','Лицеви с бавно спускане','Щука с крака на стол','Дипове на стол','Раменна преса с лоста','Тласък с лоста','Хинду лицева'],
     'един крак':['Румънска мъртва тяга с лоста','Мост на един крак','Казашки клек','Страничен напад с докосване','Мъртва тяга на един крак','Мъртва тяга на един крак с лоста','Скейтър клек','Обратен напад с коляно нагоре','Сгъване на задното бедро с кърпа'],
     'ротация':['Напад с ротация','Мечешко пълзене настрани','Дървосекач с лоста','Ротационна преса с лоста','Руски усуквания с лоста','Планк с издърпване на лоста','Страничен планк с провиране','Чистачки'],
     'мощност':['Скок напред и назад','Клек със скок','Кънкьорски скокове','Бърпи','Напади със скок','Колене към гърдите със скок','Бърпи със скок напред','Странични скокове над линия','Скок със завъртане на 180°','Бърз клек с вдигане на пръсти','Бързо мечешко пълзене'],
@@ -1818,16 +1818,15 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   QUIET_ONLY=['Бърз клек с вдигане на пръсти','Бързо мечешко пълзене']; // only when jumping is off
   window.__PAT=PAT;
   function build(avoidCurrent){
-    const bar=load('wt_bar',true),quiet=load('wt_quiet',false),rec=recency(),avoid=avoidCurrent?ex.slice():[],taken=[];
+    const bar=load('wt_bar',true),quiet=true,rec=recency() /* quiet: no jumping at all */,avoid=avoidCurrent?ex.slice():[],taken=[];
     const P=(pools)=>{const n=pick(pools,rec,avoid,taken,quiet);if(n)taken.push(n);return n;};
     const pat=k=>n=>PAT[k].includes(n)&&(bar||!/лоста/.test(n));
     // warm-up rotates too: one light cardio move + one mobility move
-    const warm=[P([n=>['Скачащи джакове','Скачане на въже (имитация)','Бързо ходене на място с високи ръце','Високи колене'].includes(n)]),
+    const warm=[P([n=>['Бързо ходене на място с високи ръце','Мечешко ходене'].includes(n)]),
       P([n=>['Спайдърмен напад с ротация','Краб с достигане'].includes(n)])];
-    // one circuit, 10 different exercises: the six patterns once + 4 Da Rulk (Raw Functional Training) moves spread through — nothing repeats;
-    // 4 of his 9 moves per session so consecutive sessions don't feel the same
+    // ~10 min, 8 different exercises, nothing repeats: strength patterns + 2 calm Da Rulk (Raw Functional Training) moves
     const RFT=['Пълзене напред-назад','Мечешко пълзене настрани','Горила настрани','Хопскоч','Заложник','5 скока + заложник','Сит-тру','Суичове','Звяр с изритване'];
-    const ORD=['клек','RFT','бутане','един крак','RFT','корем','RFT','ротация','RFT','мощност'];
+    const ORD=['клек','бутане','един крак','RFT','корем','бутане','ротация','RFT'];
     const main=ORD.map(k=>k==='RFT'?P([n=>RFT.includes(n),pat('ротация'),pat('корем')]):P([pat(k)]));
     blocks=[{k:'Загрявка',w:warm,rounds:1},{k:'Кръг',w:main,rounds:1}];
     ex=taken.slice();ph=[{t:'rest',l:'Подготви се',d:10,b:'prep',bi:-1}];
@@ -1840,7 +1839,7 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   const total=()=>ph.reduce((a,p)=>a+p.d,0);
   function renderList(){list.innerHTML='';
     blocks.forEach((b,bi)=>{const hd=document.createElement('div');hd.className='blk';
-      hd.innerHTML=(bi?'Основна част':'Загрявка')+'<small>'+(bi?b.w.length+' различни упражнения · 40 сек работа, 20 почивка':'1 мин без почивка')+'</small>';list.appendChild(hd);
+      hd.innerHTML=(bi?'Основна част':'Загрявка')+'<small>'+(bi?b.w.length+' различни упражнения · 40 сек работа, 30 почивка':'1 мин без почивка')+'</small>';list.appendChild(hd);
       b.w.forEach(n=>{const L=LIB[n];const row=document.createElement('div');row.className='exrow';
         const pk=['Пълзене напред-назад','Мечешко пълзене настрани','Горила настрани','Хопскоч','Заложник','5 скока + заложник','Сит-тру','Суичове','Звяр с изритване'].includes(n)?'Да Рълк':Object.keys(PAT).find(k=>PAT[k].includes(n));
         row.innerHTML='<div><div class="n">'+n+'</div><div class="c">'+(bi&&pk?pk:'раздвижване')+'</div></div><div class="v">'+(bi?W:WU)+'с</div>'+
@@ -2401,10 +2400,10 @@ function renderHome(){
   const bar=load('wt_bar',true),nEx=bar?10:8;
   // the figure that stands for each kind of workout
   const TF={func:'Звяр с изритване',core:'Планк с докосване на рамо',strength:'Набирания на лоста',run:'Тичане',rest:'Колене към гърдите',stretch:'Колене към гърдите',mob:'Казашки клек'};
-  const fm=window.__funcInfo?window.__funcInfo().min:13;
+  const fm=window.__funcInfo?window.__funcInfo().min:11;
   const mi=window.__mobInfo?window.__mobInfo():{sub:'16 зони · тест и упражнения',min:12};
-  const meta={func:'10 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'3–4 км · на светло',mob:mi.sub};
-  const sub={func:'10 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
+  const meta={func:'8 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'3–4 км · на светло',mob:mi.sub};
+  const sub={func:'8 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
     mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'3–4 км · GPS мери темпото'}[type];
   const ICON=92; // same scale for every small figure on this screen (the pull-up with its bar is the tallest)
   let h='<div class="hrow"><div class="htx"><div class="k">По план</div><div class="t">'+planNames[type]+'</div><div class="m">'+sub+'</div></div><span class="hfig">'+FIGX.svg(TF[type])+'</span></div>';
@@ -2524,7 +2523,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261204180717';
+const BUILD='20261229150522';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

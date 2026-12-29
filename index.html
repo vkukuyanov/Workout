@@ -172,6 +172,10 @@
   .hist b{color:var(--ink);font-weight:600;}
   .hist .hw b{display:block;font-size:14.5px}.hist .hw small{display:block;font-size:12.5px;margin-top:1px}.hist .hd{white-space:nowrap;font-size:12.5px}
   .week{display:flex;gap:6px;margin-top:20px;}
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .goals div{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:11px 14px;font-size:15px;font-weight:500;color:var(--ink-2)}
+  .goals i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font:700 12px/1 'Sofia Sans',sans-serif}
+  .goals .ok{color:var(--ink)}.goals .ok i{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   .wd{flex:1;text-align:center;}
   .wd .l{font-size:10.5px;color:var(--muted);margin-bottom:7px;letter-spacing:.06em;text-transform:uppercase;}
   .wd .b{height:3px;border-radius:2px;background:var(--line);}
@@ -353,6 +357,8 @@
     <div class="hero" id="h-hero"></div>
     <div class="hlbl"><span class="l">Тази седмица</span><span class="v" id="h-wk"></span></div>
     <div class="hweek" id="h-week"></div>
+    <div class="hlbl"><span class="l">Цел за седмицата</span><span class="v" id="h-goal-n"></span></div>
+    <div class="goals" id="h-goal"></div>
     <div id="h-prog" class="pline"></div>
     <div class="hlbl"><span class="l">Другите тренировки</span></div>
     <div class="card wl" id="h-other"></div>
@@ -2353,6 +2359,9 @@ function progressHTML(log){
   if(runs.length){const r=runs[0].detail.pace,q=runs[1]&&runs[1].detail.pace;h+=tile(fmtPace(r),'мин/км',q&&r<q,q&&r>q);}
   if(window.__mobStat){const m=window.__mobStat();if(m)h+=tile(m.ok+'/'+m.n,'зони ок',m.up,m.down);}
   return h;}
+// the week's goal: the few that matter most, once each (Mon–Sun)
+const GOALS=[['Сила',x=>x.type==='strength'],['Функционална',x=>x.type==='func'],['Кросфит',x=>x.type==='other'&&/кросфит|crossfit/i.test((x.detail||{}).name||'')],['Падел',x=>x.type==='other'&&/падел|padel/i.test((x.detail||{}).name||'')]];
+function weekGoals(log,now){const mon=monOf(now),k=localISO(now),w=log.filter(x=>x.date>=mon&&x.date<=k);return GOALS.map(([n,f])=>({n,ok:w.some(f),c:w.filter(f).length}));}
 // ---- the screen after a finished workout: what you did + a word of encouragement ----
 function showDone(type,info){
   const log=load('wt_log',[]),tr=log.filter(x=>x.type!=='stretch');
@@ -2374,6 +2383,7 @@ function showDone(type,info){
   else if(type==='run'&&prev&&info.km&&prev.detail.km&&info.km-prev.detail.km>=.3)hi='С '+String(Math.round((info.km-prev.detail.km)*10)/10).replace('.',',')+' км повече от миналия път';
   else if(type==='strength'&&info.hits===info.total){hi='Всички серии на целта';party=true;}
   else if(type==='strength'&&prev&&prev.detail.hits!=null&&info.hits>prev.detail.hits)hi='С '+(info.hits-prev.detail.hits)+' серии повече на целта от миналия път';
+  else if((()=>{const g=weekGoals(log,now),i=log[0]?GOALS.findIndex(q=>q[1](log[0])):-1;return i>=0&&g[i].c===1&&g.every(q=>q.ok);})()){hi='Целта за седмицата е изпълнена';party=true;}
   else if(wk>=6){hi='Пълна седмица — 6 от 6';party=true;}
   else if(type!=='stretch'&&wk>=1)hi=ord(wk)+' тренировка тази седмица';
   const titles=type==='stretch'?['Готово.']:total===1?['Първата е факт!']:['Браво, Викторе!','Свършено, Викторе!','Силна работа!','Това беше!'];
@@ -2426,6 +2436,8 @@ function renderHome(){
   for(let i=0;i<7;i++){const d=new Date(now);d.setDate(now.getDate()-mo+i);const iso=localISO(d),ok=days.has(iso);if(ok)done++;
     wk+='<div class="d'+(ok?' done':'')+(iso===rd?' rest':'')+(i===mo?' today':'')+'"><div class="n">'+lbl[i]+'</div><div class="c"></div></div>';}
   $('h-week').innerHTML=wk;$('h-wk').textContent=done+' от 6';
+  const gl=weekGoals(log,now),gn=gl.filter(q=>q.ok).length;$('h-goal-n').textContent=gn===gl.length?'изпълнена ✓':gn+' от '+gl.length;
+  $('h-goal').innerHTML=gl.map(q=>'<div'+(q.ok?' class="ok"':'')+'><i>'+(q.ok?'✓':'')+'</i>'+q.n+'</div>').join('');
   $('h-prog').innerHTML=progressHTML(log);
   if(window.__chal)$('h-chal').innerHTML=window.__chal.card();
   const hs=$('h-stretch');if(hs&&window.__stretchMin)hs.querySelector('.s').textContent=window.__stretchMin+' минути · в леглото преди сън';
@@ -2527,7 +2539,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261229151600';
+const BUILD='20261229151734';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

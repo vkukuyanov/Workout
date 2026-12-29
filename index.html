@@ -212,6 +212,7 @@
   .wt{flex:1;min-width:0}.wt b{display:block;font-size:16px;font-weight:700}.wt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.35}
   .ochips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}
   .ochip{width:auto;flex:none;font:600 13px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:5px 11px}
+  #chal-v{width:150px;text-align:center;font:400 84px/1 'Sofia Sans Condensed','Sofia Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:8px 6px;outline-color:var(--gold)}
   .oown{display:flex;gap:6px;width:100%;margin-top:2px}.oown input{flex:1;min-width:0;font:500 14px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
   .odone{display:flex;align-items:center;justify-content:space-between;padding:2px 0 8px 96px;font-size:14px;font-weight:600}
   .odone button{width:auto;flex:none;background:none;border:none;color:var(--muted);font-size:12px;padding:2px 0}
@@ -271,7 +272,6 @@
   .chal-rec{color:var(--muted);font-size:14px;margin:14px 0 0}
   .chal-t{font-family:'Sofia Sans Condensed','Sofia Sans',sans-serif;font-size:96px;font-weight:400;line-height:1;margin:26px 0 8px;font-variant-numeric:tabular-nums}
   .chal-st{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 8px}
-  .chal-st b{font-family:'Sofia Sans Condensed','Sofia Sans',sans-serif;font-size:84px;font-weight:400;min-width:130px;font-variant-numeric:tabular-nums}
   .chal-st button{width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;flex:none}
   .chal-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}
   .done-ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(6px)}
@@ -331,7 +331,7 @@
 <div id="chal-ov" class="chal-ov"><div class="chal-in"><div class="set-hd"><span>Предизвикателство</span><button class="lnk" id="chal-close">Назад</button></div>
   <div class="chal-fig" id="chal-fig"></div><div class="chal-n" id="chal-n"></div><div class="chal-d" id="chal-d"></div>
   <div class="chal-t" id="chal-t" style="display:none"></div>
-  <div class="chal-st" id="chal-st" style="display:none"><button class="b-alt" id="chal-m">−</button><b id="chal-v">0</b><button class="b-alt" id="chal-p">+</button></div>
+  <div class="chal-st" id="chal-st" style="display:none"><button class="b-alt" id="chal-m">−</button><input id="chal-v" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="Брой повторения"><button class="b-alt" id="chal-p">+</button></div>
   <div class="chal-rec" id="chal-rec"></div>
   <div class="chal-act"><button class="b-main full" id="chal-go">Старт</button><button class="b-alt full" id="chal-alt" style="display:none"></button><button class="lnk" id="chal-no" style="margin-top:10px">Не ми харесва — смени го</button></div>
 </div></div>
@@ -365,7 +365,6 @@
     <div class="card" id="set-card" style="padding:4px 18px">
       <div class="set-row"><div><div class="n">Глас</div><div class="s">Казва упражненията на глас</div></div><button class="lnk" id="voice-btn">Глас</button></div>
       <div class="set-row"><div><div class="n">Звук</div><div class="s" id="snd-state">Провери дали се чува</div></div><button class="lnk" id="test-snd">Тест</button></div>
-      <div class="set-row"><div><div class="n">Тих режим</div><div class="s">Без скачане в Ядро и Функционална</div></div><div class="sw" id="c-quiet"></div></div>
       <div class="set-row"><div><div class="n">С кривия лост</div><div class="s">Упражнения с 6 кг в Ядро и Функционална</div></div><div class="sw" id="c-bar"></div></div>
       <div class="set-row"><div><div class="n">Махнати упражнения</div><div class="s" id="ban-state">Няма махнати</div></div><button class="lnk" id="ban-reset" style="display:none">Върни ги</button></div>
       <div class="set-row"><div><div class="n">Копие на тренировките</div><div class="s" id="bk-state">Записани на телефона</div></div>
@@ -460,7 +459,7 @@
         </div>
       </div>
       <div class="now-name" id="f-name">Функционална</div>
-      <div class="cue" id="f-cue">Загрявка, после 10 различни упражнения: 40 сек работа, 20 сек почивка.</div>
+      <div class="cue" id="f-cue">Загрявка, после 9 различни упражнения: 40 сек работа, 20 сек почивка. Без скачане.</div>
       <div class="progress-dots" id="f-dots"></div>
       <div class="ctrl">
         <button class="b-main" id="f-start">Старт</button>
@@ -568,7 +567,7 @@
         <div class="sw" id="r-toggle"></div>
       </div>
       <div class="progress-dots" id="r-dots"></div>
-      <div class="ctrl"><button class="b-alt full" id="r-log" disabled>Запиши пробега</button></div>
+      <div class="ctrl"><button class="b-alt full" id="r-log" disabled>Запиши</button></div>
       <div class="sub" id="r-logged" style="text-align:center;margin-top:10px;"></div>
     </div>
     <div class="card" id="r-splits-card" style="display:none">
@@ -580,7 +579,7 @@
       <svg id="r-route" viewBox="0 0 300 200" style="width:100%;height:auto;display:block;margin-top:8px"></svg>
     </div>
     <div class="card" id="r-last-card" style="display:none">
-      <div class="label">Предишни пробези</div>
+      <div class="label">Предишни разходки и тичания</div>
       <div id="r-last"></div>
     </div>
   </div>
@@ -830,7 +829,9 @@ const WORK_S=WINTER?40:30;
 function coreMin(n){return Math.round((n*WORK_S+(n-1)*15)/60);}
 const dayMap={0:'rest',1:'func',2:'strength',3:'mob',4:'strength',5:'func',6:'run'}; // Wednesday: mobility (test + exercises); Sunday: whatever the week still owes, else stretching ('rest')
 const dayNames=['неделя','понеделник','вторник','сряда','четвъртък','петък','събота'];
-const planNames={core:'Ядро',strength:'Сила',run:'Тичане',func:'Функционална',mob:'Подвижност',rest:'Разтягане',challenge:'Предизвикателство',other:'Друг спорт'};
+const planNames={core:'Ядро',strength:'Сила',run:'Разходка или тичане',func:'Функционална',mob:'Подвижност',rest:'Разтягане',challenge:'Предизвикателство',other:'Друг спорт'};
+// Saturday is a walk or a run, same GPS screen; slower than 9:00 /km counts as a walk (kept apart, so a walk never looks like a slow run)
+const isWalk=d=>!!(d&&d.pace>=540),runName=d=>isWalk(d)?'Разходка':d&&d.pace?'Тичане':planNames.run;
 // one rest day a week (Mon–Sun), on whichever day: the first day without training doesn't break the streak, a second one does
 const WEEK=[1,2,3,4,5,6].map(i=>dayMap[i]);
 const monOf=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return localISO(x);};
@@ -929,7 +930,7 @@ function renderHist(){
     else if(s.type==='other')det='';
     else if(s.type==='challenge')det=window.__chal?window.__chal.line(x):'';
     const r=document.createElement('div');r.className='hist';
-    r.innerHTML='<div class="hw"><b>'+(s.type==='other'&&x.name?x.name:planNames[s.type]||'Разтягане')+'</b>'+(det?'<small>'+det+'</small>':'')+'</div><span class="hd">'+['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</span>';
+    r.innerHTML='<div class="hw"><b>'+(s.type==='other'&&x.name?x.name:s.type==='run'?runName(x):planNames[s.type]||'Разтягане')+'</b>'+(det?'<small>'+det+'</small>':'')+'</div><span class="hd">'+['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</span>';
     el.appendChild(r);});}
   if(all8.length>3){const t=document.createElement('button');t.className='lnk';t.style.cssText='display:block;margin:10px auto 0';
     t.textContent=histAll?'Скрий':'Покажи още '+(all8.length-3);t.addEventListener('click',()=>{histAll=!histAll;renderHist();});el.appendChild(t);}
@@ -1365,7 +1366,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   const baseCats=['кардио','функционално','долна част','корем','горна част'];
   let bar=load('wt_bar',true);
   const cats=()=>bar?baseCats.concat(['с лост']):baseCats;
-  let quiet=load('wt_quiet',false),ex=[],ph=[],idx=-1,end=0,paused=0,run=false,h=null,lastSec=99,swDone=false,liveT=0;
+  let ex=[],ph=[],idx=-1,end=0,paused=0,run=false,h=null,lastSec=99,swDone=false,liveT=0;
   const LIVE='wt_live_core';
   function saveLive(){if(idx<0||idx>=ph.length)return;liveT=Date.now();
     store(LIVE,{date:localISO(),ex,ph,idx,left:run?Math.max(0,end-Date.now()):paused});}
@@ -1373,7 +1374,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   const $=id=>document.getElementById(id);
   const ring=$('c-ring'),num=$('c-num'),nm=$('c-name'),phs=$('c-phase'),nxt=$('c-next'),
     cue=$('c-cue'),dots=$('c-dots'),start=$('c-start'),shuf=$('c-shuffle'),reset=$('c-reset'),
-    list=$('c-list'),sw=$('c-quiet'),swb=$('c-bar');
+    list=$('c-list'),swb=$('c-bar');
   const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
   // how many core sessions ago each exercise was last used (Infinity = never)
   // rounds count as soon as they are started, not only when finished
@@ -1382,24 +1383,23 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
       load('wt_log',[]).filter(x=>x.type==='core'&&x.detail&&Array.isArray(x.detail.ex)).map(x=>x.detail.ex));
     rounds.forEach((ex,i)=>ex.forEach(n=>{if(!(n in r))r[n]=i;}));return r;}
   function markSeen(){const l=load('wt_core_seen',[]);l.unshift(ex.slice());store('wt_core_seen',l.slice(0,30));}
-  // slot pools: warm-up cardio, leg-driven intense cardio, bar split by lower/whole body vs upper
+  // slot pools: calm warm-up, bar split by lower/whole body vs upper; no jumping anywhere (LIB q:1 only)
   const POOL={
-    warm:['Бързо ходене на място с високи ръце','Скачащи джакове','Скачане на въже (имитация)','Високи колене'],
-    hot:['Бърпи','Клек със скок','Напади със скок','Кънкьорски скокове','Високи колене','Алпинисти','Мечешко ходене'],
+    warm:['Бързо ходене на място с високи ръце','Мечешко ходене'],
     barLow:['Румънска мъртва тяга с лоста','Преден клек с лоста','Напади с лоста','Тръстър с лоста','Добро утро с лоста'],
     barUp:['Раменна преса с лоста','Наведено гребане с лоста','Бицепсово сгъване с лоста','Френско разгъване с лоста','Преса от пода с лоста','Обратно сгъване с лоста','Вдигане напред с лоста']};
   function pick(c,rec,avoid,taken){
     const pool=POOL[c];
-    let cand=banList(names.filter(n=>(pool?pool.includes(n):LIB[n].c===c)&&(!quiet||LIB[n].q)&&!taken.includes(n)));
+    let cand=banList(names.filter(n=>(pool?pool.includes(n):LIB[n].c===c)&&LIB[n].q&&n!=='Лицева с пляскане'&&!taken.includes(n)));
     const fresh=cand.filter(n=>!avoid.includes(n));if(fresh.length)cand=fresh;
     const age=n=>(n in rec)?rec[n]:Infinity;
     const best=Math.max(...cand.map(age));
     return shuffle(cand.filter(n=>age(n)===best))[0];}
   function build(avoidCurrent){
     // Fixed structure (ACSM/NSCA + 7-minute workout): warm up first, loaded compound work while fresh,
-    // upper and lower body alternate so one rests while the other works, core between, intense cardio late.
+    // upper and lower body alternate so one rests while the other works, core between and at the end; no HIIT.
     const rec=recency(),avoid=avoidCurrent?ex.slice():[],taken=[];
-    const order=['warm','функционално','долна част','горна част','barLow','корем','barUp','hot','функционално','корем']
+    const order=['warm','функционално','долна част','горна част','barLow','корем','barUp','корем','функционално','корем']
       .filter(c=>bar||(c!=='barLow'&&c!=='barUp'));
     ex=order.map(c=>{const n=pick(c,rec,avoid,taken);taken.push(n);return n;});
     ph=[{t:'rest',l:'Подготви се',d:10,r:0}];ex.forEach((n,i)=>{ph.push({t:'work',l:n,d:WORK_S,r:i+1});
@@ -1468,9 +1468,6 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   swb.addEventListener('click',()=>{if(run)return;bar=!bar;swb.classList.toggle('on',bar);store('wt_bar',bar);setTimeout(()=>window.renderHome&&renderHome(),0);
     dropLive(LIVE);start.textContent='Старт';build();buildDots();renderList();idx=-1;paint(ph[0].d);});
   window.__coreRefresh=()=>{if(run||idx>=0)return;build();buildDots();renderList();paint(ph[0].d);};
-  sw.classList.toggle('on',quiet);
-  sw.addEventListener('click',()=>{if(run)return;quiet=!quiet;sw.classList.toggle('on',quiet);store('wt_quiet',quiet);
-    dropLive(LIVE);start.textContent='Старт';build();buildDots();renderList();idx=-1;paint(ph[0].d);});
   const sv=liveOf(LIVE);
   if(sv&&Array.isArray(sv.ex)&&sv.ex.every(n=>LIB[n])&&Array.isArray(sv.ph)&&sv.idx>=0&&sv.idx<sv.ph.length){
     ex=sv.ex;ph=sv.ph;idx=sv.idx;paused=Math.max(1000,sv.left||0);buildDots();renderList();start.textContent='Продължи';paint(paused/1000);
@@ -1605,7 +1602,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   let c=null,t0=0,h=null,stage='',val=0;
   const ov=$('chal-ov'),go=$('chal-go'),alt=$('chal-alt'),tEl=$('chal-t'),st=$('chal-st'),vEl=$('chal-v'),rec=$('chal-rec'),no=$('chal-no');
   function stopTick(){clearInterval(h);h=null;}
-  function paintV(){vEl.textContent=val;}
+  function paintV(){vEl.value=val||'';}
   function intro(){stage='intro';stopTick();keepAwake(false);
     tEl.style.display='none';st.style.display='none';alt.style.display='none';go.style.display='';no.style.display='';
     $('chal-fig').innerHTML=FIGX.svg(c.fig);$('chal-n').textContent=c.n;
@@ -1628,7 +1625,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
     paint();h=setInterval(paint,200);}
   function askNum(){stage='num';no.style.display='none';stopTick();keepAwake(false);
     tEl.style.display='none';st.style.display='flex';alt.style.display='none';paintV();
-    $('chal-d').textContent=c.kind==='max'?'Направи ги наведнъж, колкото можеш. После въведи колко са.':'Колко повторения направи?';
+    $('chal-d').textContent=c.kind==='max'?'Направи ги наведнъж, колкото можеш. После докосни числото и напиши колко са.':'Колко повторения направи? Докосни числото и го напиши.';
     rec.textContent='';go.style.display='';go.textContent='Запиши';}
   function finish(v){
     const prev=bestOf(c),rc=prev==null||better(c,v,prev);
@@ -1643,6 +1640,10 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   alt.addEventListener('click',()=>{stopTick();intro();});
   no.addEventListener('click',()=>{const l=load('wt_banned',[]);if(!l.includes('chal:'+c.id)){l.push('chal:'+c.id);store('wt_banned',l);}
     c=cur();intro();renderHome();if(typeof renderBanned==='function')renderBanned();});
+  // the number is typed straight in; − / + only fine-tune it
+  vEl.addEventListener('input',()=>{const t=vEl.value.replace(/\D/g,'').slice(0,3);if(t!==vEl.value)vEl.value=t;val=+t||0;});
+  vEl.addEventListener('focus',()=>vEl.select());
+  vEl.addEventListener('keydown',e=>{if(e.key==='Enter')vEl.blur();});
   $('chal-m').addEventListener('click',()=>{val=Math.max(0,val-1);paintV();});
   $('chal-p').addEventListener('click',()=>{val=Math.min(999,val+1);paintV();});
   $('chal-close').addEventListener('click',()=>{stopTick();keepAwake(false);ov.classList.remove('on');});
@@ -1800,7 +1801,7 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   // movement patterns: every session covers all six, so quality never depends on luck
   const PAT={
     'клек':['Тръстър с лоста','Български сплит клек','Преден клек с лоста','Клек с пауза','Клек на един крак до стол','Напади с лоста','Клек с лоста над главата','Обратен напад с лоста над главата','Качване на стол','Ходещи напади','Клек „1 и половина“'],
-    'бутане':['Лицева с T-ротация','Архер лицеви','Лицеви с крака на стол','Диамантени лицеви','Лицеви с бавно спускане','Щука с крака на стол','Дипове на стол','Раменна преса с лоста','Тласък с лоста','Хинду лицева','Лицева с пляскане'],
+    'бутане':['Лицева с T-ротация','Архер лицеви','Лицеви с крака на стол','Диамантени лицеви','Лицеви с бавно спускане','Щука с крака на стол','Дипове на стол','Раменна преса с лоста','Тласък с лоста','Хинду лицева'],
     'един крак':['Румънска мъртва тяга с лоста','Мост на един крак','Казашки клек','Страничен напад с докосване','Мъртва тяга на един крак','Мъртва тяга на един крак с лоста','Скейтър клек','Обратен напад с коляно нагоре','Сгъване на задното бедро с кърпа'],
     'ротация':['Напад с ротация','Мечешко пълзене настрани','Дървосекач с лоста','Ротационна преса с лоста','Руски усуквания с лоста','Планк с издърпване на лоста','Страничен планк с провиране','Чистачки'],
     'мощност':['Скок напред и назад','Клек със скок','Кънкьорски скокове','Бърпи','Напади със скок','Колене към гърдите със скок','Бърпи със скок напред','Странични скокове над линия','Скок със завъртане на 180°','Бърз клек с вдигане на пръсти','Бързо мечешко пълзене'],
@@ -1818,16 +1819,15 @@ const sayPace=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s2=sec%60;ret
   QUIET_ONLY=['Бърз клек с вдигане на пръсти','Бързо мечешко пълзене']; // only when jumping is off
   window.__PAT=PAT;
   function build(avoidCurrent){
-    const bar=load('wt_bar',true),quiet=load('wt_quiet',false),rec=recency(),avoid=avoidCurrent?ex.slice():[],taken=[];
+    const bar=load('wt_bar',true),quiet=true,rec=recency() /* quiet: no jumping at all */,avoid=avoidCurrent?ex.slice():[],taken=[];
     const P=(pools)=>{const n=pick(pools,rec,avoid,taken,quiet);if(n)taken.push(n);return n;};
     const pat=k=>n=>PAT[k].includes(n)&&(bar||!/лоста/.test(n));
     // warm-up rotates too: one light cardio move + one mobility move
-    const warm=[P([n=>['Скачащи джакове','Скачане на въже (имитация)','Бързо ходене на място с високи ръце','Високи колене'].includes(n)]),
+    const warm=[P([n=>['Бързо ходене на място с високи ръце','Мечешко ходене'].includes(n)]),
       P([n=>['Спайдърмен напад с ротация','Краб с достигане'].includes(n)])];
-    // one circuit, 10 different exercises: the six patterns once + 4 Da Rulk (Raw Functional Training) moves spread through — nothing repeats;
-    // 4 of his 9 moves per session so consecutive sessions don't feel the same
+    // ~10 min, 9 different exercises, nothing repeats: strength patterns + 2 calm Da Rulk (Raw Functional Training) moves
     const RFT=['Пълзене напред-назад','Мечешко пълзене настрани','Горила настрани','Хопскоч','Заложник','5 скока + заложник','Сит-тру','Суичове','Звяр с изритване'];
-    const ORD=['клек','RFT','бутане','един крак','RFT','корем','RFT','ротация','RFT','мощност'];
+    const ORD=['клек','бутане','един крак','RFT','корем','бутане','един крак','ротация','RFT'];
     const main=ORD.map(k=>k==='RFT'?P([n=>RFT.includes(n),pat('ротация'),pat('корем')]):P([pat(k)]));
     blocks=[{k:'Загрявка',w:warm,rounds:1},{k:'Кръг',w:main,rounds:1}];
     ex=taken.slice();ph=[{t:'rest',l:'Подготви се',d:10,b:'prep',bi:-1}];
@@ -2346,7 +2346,7 @@ function progressHTML(log){
   const n='Набирания на лоста',l=log.filter(x=>x.type==='strength'&&x.detail&&x.detail.ex&&x.detail.ex[n]);
   if(l.length){const now=l[0].detail.ex[n],o=(l.find(x=>x.date<=iso(28))||(l.length>1?l[l.length-1]:null));
     const p=e=>e.h/e.s,oe=o&&o.detail.ex[n];h+=tile(now.h+'/'+now.s,'набирания',oe&&p(now)>p(oe),oe&&p(now)<p(oe));}
-  const runs=log.filter(x=>x.type==='run'&&x.detail&&x.detail.pace);
+  const runs=log.filter(x=>x.type==='run'&&x.detail&&x.detail.pace&&!isWalk(x.detail));
   if(runs.length){const r=runs[0].detail.pace,q=runs[1]&&runs[1].detail.pace;h+=tile(fmtPace(r),'мин/км',q&&r<q,q&&r>q);}
   if(window.__mobStat){const m=window.__mobStat();if(m)h+=tile(m.ok+'/'+m.n,'зони ок',m.up,m.down);}
   return h;}
@@ -2358,9 +2358,9 @@ function showDone(type,info){
   const {n:st,best}=streakInfo(),total=tr.length,$=id=>document.getElementById(id),h=now.getHours();
   const sum={core:'Ядро · '+info.n+' упражнения · '+info.min+' мин',func:'Функционална · '+info.n+' упражнения · '+info.min+' мин',
     strength:'Сила · '+info.hits+' от '+info.total+' серии на целта',stretch:'Разтягане · '+info.min+' мин',mob:'Подвижност · '+info.line,challenge:info.title+' · '+info.res,other:(info.name||'Друг спорт'),
-    run:'Тичане · '+(info.km?String(info.km).replace('.',',')+' км · '+fmtPace(info.pace)+' /км':info.min+' мин')}[type];
+    run:runName(info)+' · '+(info.km?String(info.km).replace('.',',')+' км · '+fmtPace(info.pace)+' /км':info.min+' мин')}[type];
   // the one thing worth celebrating today
-  const prev=log.slice(1).find(x=>x.type===type&&x.detail);let hi='',party=false;
+  const prev=log.slice(1).find(x=>x.type===type&&x.detail&&(type!=='run'||isWalk(x.detail)===isWalk(info)));let hi='',party=false;
   const ord=k=>k+'-'+(k%100===0?'на':k%10===1&&k%100!==11?'ва':k%10===2&&k%100!==12?'ра':(k%10===7||k%10===8)&&k%100!==17&&k%100!==18?'ма':'та');
   const MS=[10,25,50,75,100,150,200,250,300,400,500];
   if(type==='challenge'&&info.rec){hi='Нов личен рекорд';party=true;}
@@ -2401,11 +2401,11 @@ function renderHome(){
   const bar=load('wt_bar',true),nEx=bar?10:8;
   // the figure that stands for each kind of workout
   const TF={func:'Звяр с изритване',core:'Планк с докосване на рамо',strength:'Набирания на лоста',run:'Тичане',rest:'Колене към гърдите',stretch:'Колене към гърдите',mob:'Казашки клек'};
-  const fm=window.__funcInfo?window.__funcInfo().min:13;
+  const fm=window.__funcInfo?window.__funcInfo().min:10;
   const mi=window.__mobInfo?window.__mobInfo():{sub:'16 зони · тест и упражнения',min:12};
-  const meta={func:'10 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'3–4 км · на светло',mob:mi.sub};
-  const sub={func:'10 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
-    mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'3–4 км · GPS мери темпото'}[type];
+  const meta={func:'9 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'30–40 мин · навън',mob:mi.sub};
+  const sub={func:'9 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
+    mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'30–40 мин навън · GPS мери'}[type];
   const ICON=92; // same scale for every small figure on this screen (the pull-up with its bar is the tallest)
   let h='<div class="hrow"><div class="htx"><div class="k">По план</div><div class="t">'+planNames[type]+'</div><div class="m">'+sub+'</div></div><span class="hfig">'+FIGX.svg(TF[type])+'</span></div>';
   if(type==='run'){const runs=log.filter(x=>x.type==='run'&&x.detail&&x.detail.km),lr=runs[0];
@@ -2524,7 +2524,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261204180717';
+const BUILD='20261229151004';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

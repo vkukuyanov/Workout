@@ -212,6 +212,7 @@
   .wt{flex:1;min-width:0}.wt b{display:block;font-size:16px;font-weight:700}.wt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.35}
   .ochips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}
   .ochip{width:auto;flex:none;font:600 13px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:5px 11px}
+  #chal-v{width:150px;text-align:center;font:400 84px/1 'Sofia Sans Condensed','Sofia Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:8px 6px;outline-color:var(--gold)}
   .oown{display:flex;gap:6px;width:100%;margin-top:2px}.oown input{flex:1;min-width:0;font:500 14px 'Sofia Sans',sans-serif;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
   .odone{display:flex;align-items:center;justify-content:space-between;padding:2px 0 8px 96px;font-size:14px;font-weight:600}
   .odone button{width:auto;flex:none;background:none;border:none;color:var(--muted);font-size:12px;padding:2px 0}
@@ -271,7 +272,6 @@
   .chal-rec{color:var(--muted);font-size:14px;margin:14px 0 0}
   .chal-t{font-family:'Sofia Sans Condensed','Sofia Sans',sans-serif;font-size:96px;font-weight:400;line-height:1;margin:26px 0 8px;font-variant-numeric:tabular-nums}
   .chal-st{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 8px}
-  .chal-st b{font-family:'Sofia Sans Condensed','Sofia Sans',sans-serif;font-size:84px;font-weight:400;min-width:130px;font-variant-numeric:tabular-nums}
   .chal-st button{width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;flex:none}
   .chal-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}
   .done-ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(6px)}
@@ -331,7 +331,7 @@
 <div id="chal-ov" class="chal-ov"><div class="chal-in"><div class="set-hd"><span>Предизвикателство</span><button class="lnk" id="chal-close">Назад</button></div>
   <div class="chal-fig" id="chal-fig"></div><div class="chal-n" id="chal-n"></div><div class="chal-d" id="chal-d"></div>
   <div class="chal-t" id="chal-t" style="display:none"></div>
-  <div class="chal-st" id="chal-st" style="display:none"><button class="b-alt" id="chal-m">−</button><b id="chal-v">0</b><button class="b-alt" id="chal-p">+</button></div>
+  <div class="chal-st" id="chal-st" style="display:none"><button class="b-alt" id="chal-m">−</button><input id="chal-v" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="Брой повторения"><button class="b-alt" id="chal-p">+</button></div>
   <div class="chal-rec" id="chal-rec"></div>
   <div class="chal-act"><button class="b-main full" id="chal-go">Старт</button><button class="b-alt full" id="chal-alt" style="display:none"></button><button class="lnk" id="chal-no" style="margin-top:10px">Не ми харесва — смени го</button></div>
 </div></div>
@@ -1602,7 +1602,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   let c=null,t0=0,h=null,stage='',val=0;
   const ov=$('chal-ov'),go=$('chal-go'),alt=$('chal-alt'),tEl=$('chal-t'),st=$('chal-st'),vEl=$('chal-v'),rec=$('chal-rec'),no=$('chal-no');
   function stopTick(){clearInterval(h);h=null;}
-  function paintV(){vEl.textContent=val;}
+  function paintV(){vEl.value=val||'';}
   function intro(){stage='intro';stopTick();keepAwake(false);
     tEl.style.display='none';st.style.display='none';alt.style.display='none';go.style.display='';no.style.display='';
     $('chal-fig').innerHTML=FIGX.svg(c.fig);$('chal-n').textContent=c.n;
@@ -1625,7 +1625,7 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
     paint();h=setInterval(paint,200);}
   function askNum(){stage='num';no.style.display='none';stopTick();keepAwake(false);
     tEl.style.display='none';st.style.display='flex';alt.style.display='none';paintV();
-    $('chal-d').textContent=c.kind==='max'?'Направи ги наведнъж, колкото можеш. После въведи колко са.':'Колко повторения направи?';
+    $('chal-d').textContent=c.kind==='max'?'Направи ги наведнъж, колкото можеш. После докосни числото и напиши колко са.':'Колко повторения направи? Докосни числото и го напиши.';
     rec.textContent='';go.style.display='';go.textContent='Запиши';}
   function finish(v){
     const prev=bestOf(c),rc=prev==null||better(c,v,prev);
@@ -1640,6 +1640,10 @@ function liveOf(k){const v=load(k,null);if(v&&v.date===localISO())return v;dropL
   alt.addEventListener('click',()=>{stopTick();intro();});
   no.addEventListener('click',()=>{const l=load('wt_banned',[]);if(!l.includes('chal:'+c.id)){l.push('chal:'+c.id);store('wt_banned',l);}
     c=cur();intro();renderHome();if(typeof renderBanned==='function')renderBanned();});
+  // the number is typed straight in; − / + only fine-tune it
+  vEl.addEventListener('input',()=>{const t=vEl.value.replace(/\D/g,'').slice(0,3);if(t!==vEl.value)vEl.value=t;val=+t||0;});
+  vEl.addEventListener('focus',()=>vEl.select());
+  vEl.addEventListener('keydown',e=>{if(e.key==='Enter')vEl.blur();});
   $('chal-m').addEventListener('click',()=>{val=Math.max(0,val-1);paintV();});
   $('chal-p').addEventListener('click',()=>{val=Math.min(999,val+1);paintV();});
   $('chal-close').addEventListener('click',()=>{stopTick();keepAwake(false);ov.classList.remove('on');});
@@ -2520,7 +2524,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261229150903';
+const BUILD='20261229151004';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;

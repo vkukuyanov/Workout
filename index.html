@@ -172,10 +172,11 @@
   .hist b{color:var(--ink);font-weight:600;}
   .hist .hw b{display:block;font-size:14.5px}.hist .hw small{display:block;font-size:12.5px;margin-top:1px}.hist .hd{white-space:nowrap;font-size:12.5px}
   .week{display:flex;gap:6px;margin-top:20px;}
-  .goals{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-  .goals div{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:11px 14px;font-size:15px;font-weight:500;color:var(--ink-2)}
-  .goals i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font:700 12px/1 'Sofia Sans',sans-serif}
-  .goals .ok{color:var(--ink)}.goals .ok i{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .goals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .goals span{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .goals .ok{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .goals .edit{border:0;background:none;padding:6px 4px;font:500 14px 'Sofia Sans',sans-serif;color:var(--gold)}
+  .goals .ochips{width:100%}.goals .ochip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   .wd{flex:1;text-align:center;}
   .wd .l{font-size:10.5px;color:var(--muted);margin-bottom:7px;letter-spacing:.06em;text-transform:uppercase;}
   .wd .b{height:3px;border-radius:2px;background:var(--line);}
@@ -847,9 +848,9 @@ function restUsed(now){const days=trainDays(),d=new Date(now),k=localISO(now);d.
 function planFor(date){ // Mon–Sat by the plan; Sunday makes up the workout the week missed (none missed → rest)
   if(date.getDay()!==0)return dayMap[date.getDay()];
   const mon=monOf(date),k=localISO(date),left=WEEK.slice(),log=load('wt_log',[]);
-  // CrossFit on Saturday: Sunday is for recovery, nothing to make up
+  // CrossFit or gym on Saturday: Sunday is for recovery, nothing to make up
   const sat=new Date(date);sat.setDate(date.getDate()-1);
-  if(log.some(x=>x.date===localISO(sat)&&x.type==='other'&&x.detail&&/кросфит|crossfit/i.test(x.detail.name||'')))left.length=0;
+  if(log.some(x=>x.date===localISO(sat)&&x.type==='other'&&x.detail&&/кросфит|crossfit|фитнес/i.test(x.detail.name||'')))left.length=0;
   log.forEach(x=>{if(x.date>=mon&&x.date<k){const i=left.indexOf(x.type);if(i>=0)left.splice(i,1);}});
   return left[0]||(window.__mobAssessDue&&window.__mobAssessDue()?'mob':'rest');}
 const today=new Date().getDay();
@@ -2360,8 +2361,23 @@ function progressHTML(log){
   if(window.__mobStat){const m=window.__mobStat();if(m)h+=tile(m.ok+'/'+m.n,'зони ок',m.up,m.down);}
   return h;}
 // the week's goal: the few that matter most, once each (Mon–Sun)
-const GOALS=[['Сила',x=>x.type==='strength'],['Функционална',x=>x.type==='func'],['Кросфит',x=>x.type==='other'&&/кросфит|crossfit/i.test((x.detail||{}).name||'')],['Падел',x=>x.type==='other'&&/падел|padel/i.test((x.detail||{}).name||'')]];
-function weekGoals(log,now){const mon=monOf(now),k=localISO(now),w=log.filter(x=>x.date>=mon&&x.date<=k);return GOALS.map(([n,f])=>({n,ok:w.some(f),c:w.filter(f).length}));}
+// chosen by Виктор ("Промени"), kept in wt_goals; "А / Б" means either one counts
+const GOALS_DEF=['Сила','Функционална','Кросфит / Фитнес','Падел'];
+const goalList=()=>{const g=load('wt_goals',null);return Array.isArray(g)?g.filter(n=>typeof n==='string'&&n):GOALS_DEF;};
+const goalHit=(n,x)=>{const nm=(x.type==='other'?(x.detail||{}).name||'':planNames[x.type]||'').toLowerCase();return n.toLowerCase().split(' / ').includes(nm);};
+function weekGoals(log,now){const mon=monOf(now),k=localISO(now),w=log.filter(x=>x.date>=mon&&x.date<=k);return goalList().map(n=>{const c=w.filter(x=>goalHit(n,x)).length;return {n,c,ok:c>0};});}
+let goalOpen=false;
+function goalHTML(gl){const sel=gl.map(q=>q.n),all=[...new Set(['Сила','Функционална','Подвижност',planNames.run,'Кросфит / Фитнес',...OTHERS.filter(n=>n!=='Кросфит'&&n!=='Фитнес'),...sel])];
+  if(goalOpen)return '<div class="ochips">'+all.map(n=>'<button class="ochip'+(sel.includes(n)?' on':'')+'" data-goal="'+n+'">'+n+'</button>').join('')+
+    '<div class="oown"><input id="g-name" maxlength="30" placeholder="Друго — напиши какво"><button class="ochip" id="g-add">Добави</button></div></div><button class="edit" data-gedit="1">Готово</button>';
+  return gl.map(q=>'<span'+(q.ok?' class="ok"':'')+'>'+(q.ok?'✓ ':'')+q.n+'</span>').join('')+'<button class="edit" data-gedit="1">Промени</button>';}
+document.getElementById('h-goal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  let g=goalList().slice();
+  if(b.dataset.gedit)goalOpen=!goalOpen;
+  else{const n=b.id==='g-add'?document.getElementById('g-name').value.replace(/[<>&"]/g,'').trim().slice(0,30):b.dataset.goal;if(!n)return;
+    if(b.id==='g-add'){if(!g.includes(n))g.push(n);}else g=g.includes(n)?g.filter(x=>x!==n):g.concat(n);
+    store('wt_goals',g);}
+  renderHome();});
 // ---- the screen after a finished workout: what you did + a word of encouragement ----
 function showDone(type,info){
   const log=load('wt_log',[]),tr=log.filter(x=>x.type!=='stretch');
@@ -2383,7 +2399,7 @@ function showDone(type,info){
   else if(type==='run'&&prev&&info.km&&prev.detail.km&&info.km-prev.detail.km>=.3)hi='С '+String(Math.round((info.km-prev.detail.km)*10)/10).replace('.',',')+' км повече от миналия път';
   else if(type==='strength'&&info.hits===info.total){hi='Всички серии на целта';party=true;}
   else if(type==='strength'&&prev&&prev.detail.hits!=null&&info.hits>prev.detail.hits)hi='С '+(info.hits-prev.detail.hits)+' серии повече на целта от миналия път';
-  else if((()=>{const g=weekGoals(log,now),i=log[0]?GOALS.findIndex(q=>q[1](log[0])):-1;return i>=0&&g[i].c===1&&g.every(q=>q.ok);})()){hi='Целта за седмицата е изпълнена';party=true;}
+  else if((()=>{const g=weekGoals(log,now),q0=log[0]&&g.find(q=>goalHit(q.n,log[0]));return q0&&q0.c===1&&g.every(q=>q.ok);})()){hi='Целта за седмицата е изпълнена';party=true;}
   else if(wk>=6){hi='Пълна седмица — 6 от 6';party=true;}
   else if(type!=='stretch'&&wk>=1)hi=ord(wk)+' тренировка тази седмица';
   const titles=type==='stretch'?['Готово.']:total===1?['Първата е факт!']:['Браво, Викторе!','Свършено, Викторе!','Силна работа!','Това беше!'];
@@ -2418,7 +2434,7 @@ function renderHome(){
   const mi=window.__mobInfo?window.__mobInfo():{sub:'16 зони · тест и упражнения',min:12};
   const meta={func:'9 упражнения · около '+fm+' минути',core:nEx+' упражнения · около '+coreMin(nEx)+' минути',strength:WINTER?'навън · около 12 минути':'уредите в двора · около 35 минути',run:'30–40 мин · навън',mob:mi.sub};
   const sub={func:'9 упражнения · '+fm+' мин',core:nEx+' упражнения · '+coreMin(nEx)+' мин',strength:WINTER?'12 мин · загрявка вкъщи':'35 мин',
-    mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'30–40 мин навън · GPS мери. Ако си на кросфит — отбележи го в „Друг спорт“.'}[type];
+    mob:mi.sub,rest:'Лек ден без тренировка. Разтягане, около '+(window.__stretchMin||9)+' минути.',run:'30–40 мин навън · GPS мери. Ако си на кросфит или фитнес — отбележи го в „Друг спорт“.'}[type];
   const ICON=92; // same scale for every small figure on this screen (the pull-up with its bar is the tallest)
   let h='<div class="hrow"><div class="htx"><div class="k">По план</div><div class="t">'+planNames[type]+'</div><div class="m">'+sub+'</div></div><span class="hfig">'+FIGX.svg(TF[type])+'</span></div>';
   if(type==='run'){const runs=log.filter(x=>x.type==='run'&&x.detail&&x.detail.km),lr=runs[0];
@@ -2436,8 +2452,8 @@ function renderHome(){
   for(let i=0;i<7;i++){const d=new Date(now);d.setDate(now.getDate()-mo+i);const iso=localISO(d),ok=days.has(iso);if(ok)done++;
     wk+='<div class="d'+(ok?' done':'')+(iso===rd?' rest':'')+(i===mo?' today':'')+'"><div class="n">'+lbl[i]+'</div><div class="c"></div></div>';}
   $('h-week').innerHTML=wk;$('h-wk').textContent=done+' от 6';
-  const gl=weekGoals(log,now),gn=gl.filter(q=>q.ok).length;$('h-goal-n').textContent=gn===gl.length?'изпълнена ✓':gn+' от '+gl.length;
-  $('h-goal').innerHTML=gl.map(q=>'<div'+(q.ok?' class="ok"':'')+'><i>'+(q.ok?'✓':'')+'</i>'+q.n+'</div>').join('');
+  const gl=weekGoals(log,now),gn=gl.filter(q=>q.ok).length;$('h-goal-n').textContent=!gl.length?'':gn===gl.length?'изпълнена ✓':gn+' от '+gl.length;
+  $('h-goal').innerHTML=goalHTML(gl);
   $('h-prog').innerHTML=progressHTML(log);
   if(window.__chal)$('h-chal').innerHTML=window.__chal.card();
   const hs=$('h-stretch');if(hs&&window.__stretchMin)hs.querySelector('.s').textContent=window.__stretchMin+' минути · в леглото преди сън';
@@ -2539,7 +2555,7 @@ initCloud();
 // ---- updates arrive by themselves ----
 // The home-screen app can keep an old copy for a while. When the app is opened or comes back to the front,
 // it quietly asks the site for the newest version and reloads — but never in the middle of a workout.
-const BUILD='20261229151734';
+const BUILD='20261229152004';
 function busy(){return document.body.classList.contains('in-work')||['c-start','r-start','x-start','f-start','mr-start'].some(id=>{const b=document.getElementById(id);return b&&/Пауза|Продължи/.test(b.textContent);})||(load('wt_str_live',{}).date===localISO());}
 async function checkUpdate(){
   try{if(busy()||!navigator.onLine)return;
@@ -2558,7 +2574,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // 1) ask the browser not to clear this site's storage; 2) a backup file the user can keep in Files/iCloud;
 // 3) restoring only ever ADDS sessions (merge by id), it never deletes anything.
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
-const BK_KEYS=['wt_log','wt_core_seen','wt_func_seen','wt_run_route','wt_bar','wt_quiet','wt_voice','wt_banned'];
+const BK_KEYS=['wt_log','wt_core_seen','wt_func_seen','wt_run_route','wt_bar','wt_quiet','wt_voice','wt_banned','wt_goals'];
 function bkState(msg){const n=load('wt_log',[]).length,el=document.getElementById('bk-state');
   if(el)el.textContent=msg||(n?n+' тренировки на телефона · последно копие '+(load('wt_bk_last','')||'никога'):'Още няма тренировки');}
 document.getElementById('bk-save').addEventListener('click',async()=>{
